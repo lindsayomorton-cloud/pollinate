@@ -306,7 +306,17 @@ function q(){if(!rq)rq=requestAnimationFrame(f)}addEventListener('scroll',q,{pas
 function open(){fm.hidden=false;ok.hidden=true;d.showModal();document.documentElement.style.overflow='hidden';setTimeout(function(){var i=fm.querySelector('input');i&&i.focus()},50)}
 document.addEventListener('click',function(e){var a=e.target.closest('[data-talk],a[href="#talk"]');if(a){e.preventDefault();open();return}if(e.target===d||(e.target.closest('.cs-x')&&e.target.closest('#talk-dlg')))d.close()});
 d.addEventListener('close',function(){document.documentElement.style.overflow=''});
-fm.addEventListener('submit',function(e){e.preventDefault();var v=new FormData(fm),body='Name: '+v.get('name')+'%0D%0AEmail: '+v.get('email')+'%0D%0ACompany: '+encodeURIComponent(v.get('company')||'')+'%0D%0AHelp with: '+encodeURIComponent(v.getAll('needs').join(', '))+'%0D%0A%0D%0A'+encodeURIComponent(v.get('message')||'');location.href='mailto:lindsayomorton@gmail.com?subject='+encodeURIComponent("Let's talk: "+(v.get('company')||v.get('name')))+'&body='+body;fm.hidden=true;ok.hidden=false});})();
+fm.addEventListener('submit',function(e){e.preventDefault();var btn=fm.querySelector('.talk-go'),err=fm.querySelector('.talk-err'),v=new FormData(fm);
+  if(v.get('_honey')){fm.hidden=true;ok.hidden=false;return}
+  var data={name:v.get('name'),email:v.get('email'),company:v.get('company')||'',help_with:v.getAll('needs').join(', '),message:v.get('message')||'',
+    _subject:"Let's talk: "+(v.get('company')||v.get('name')),_replyto:v.get('email'),_template:'table',_captcha:'false'};
+  var label=btn.innerHTML;btn.disabled=true;btn.textContent='Sending…';err.hidden=true;
+  fetch('https://formsubmit.co/ajax/lindsayomorton@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'Send failed')})})
+    .then(function(){fm.reset();fm.hidden=true;ok.hidden=false})
+    .catch(function(){err.hidden=false})
+    .then(function(){btn.disabled=false;btn.innerHTML=label});
+});})();
 
 /* cloud strings under the portrait hang from the bottom of the portrait image */
 (function(){
